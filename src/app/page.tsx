@@ -1,65 +1,60 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import TabBar, { type TabId } from "@/components/TabBar";
+import AppHeader from "@/components/AppHeader";
+import LoginPage from "@/components/LoginPage";
+import TripsView from "@/components/views/TripsView";
+import WishlistView from "@/components/views/WishlistView";
+import ChecklistView from "@/components/views/ChecklistView";
+import ShoppingView from "@/components/views/ShoppingView";
+import FriendsView from "@/components/views/FriendsView";
+
+const TAB_CONFIG: Record<TabId, { title: string; subtitle: string }> = {
+  trips:     { title: "✈️ 내 여행",       subtitle: "떠날 준비 됐나요?" },
+  wishlist:  { title: "⭐ 위시리스트",  subtitle: "원하는 것들을 모아봐요" },
+  checklist: { title: "✅ 체크리스트", subtitle: "하나씩 해치워요!" },
+  shopping:  { title: "🛒 쇼핑 위시",   subtitle: "사고 싶은 것들" },
+  friends:   { title: "👥 친구",         subtitle: "같이 계획해요" },
+};
+
+export default function HomePage() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabId>("trips");
+
+  if (!isLoggedIn) {
+    return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
+  }
+
+  const { title, subtitle } = TAB_CONFIG[activeTab];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      {/* 배경 장식 */}
+      <div className="bg-blob w-48 h-48 -top-12 -right-12 pointer-events-none"
+        style={{ background: "oklch(0.92 0.08 60)", position: "absolute", zIndex: 0 }} />
+      <div className="bg-blob w-32 h-32 bottom-24 -left-8 pointer-events-none"
+        style={{ background: "oklch(0.88 0.06 220)", position: "absolute", zIndex: 0 }} />
+
+      {/* 헤더 */}
+      <AppHeader
+        title={title}
+        subtitle={subtitle}
+        userName="여행자"
+        onSettingsClick={() => {}}
+      />
+
+      {/* 컨텐츠 */}
+      <main className="flex-1 overflow-hidden relative z-10">
+        {activeTab === "trips"     && <TripsView />}
+        {activeTab === "wishlist"  && <WishlistView />}
+        {activeTab === "checklist" && <ChecklistView />}
+        {activeTab === "shopping"  && <ShoppingView />}
+        {activeTab === "friends"   && <FriendsView />}
       </main>
-    </div>
+
+      {/* 탭바 */}
+      <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+    </>
   );
 }
